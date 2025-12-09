@@ -1,10 +1,17 @@
 "use client"
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
+import { useAuth } from '@/context/AuthContext';
 export default function SignUpPage() {
   const router = useRouter();
+  const {  isAuthenticated } = useAuth();
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push("/");
+    }
+  }, [isAuthenticated, router]);
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',

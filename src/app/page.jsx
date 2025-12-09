@@ -1,90 +1,73 @@
-import { Eye, Edit, Trash2 } from 'lucide-react';
+"use client";
 
-async function getData(){
-  try {
-    const articlesData = await fetch(`http://localhost:4000/auth/articles`, { cache: 'no-store' })
-    const articles = await articlesData.json() 
-  
-    return {
-      articles: articles.data
+import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
+import ArticleCard from "../component/ArticleCard";
+import Header from "@/component/Header";
+
+export default function Home() {
+  const { user, token } = useAuth();
+  const [articles, setArticles] = useState([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const fetchArticles = async (query = "") => {
+    try {
+      setLoading(true);
+      const res = await fetch(`http://localhost:4000/auth/articles?search=${query}`, {
+        headers: {
+          token: `${token}`,
+        },
+      });
+      const data = await res.json();
+      setArticles(data.data || []);
+      setLoading(false);
+    } catch (err) {
+      console.error(err);
+      setLoading(false);
     }
-  } catch (error) {
-    console.error('Error fetching data:', error);
-    return {
-      articles: [],
-    };
-  }
-}
+  };
 
-// Function to truncate content to 30 words
-function truncateContent(content, wordLimit = 30) {
-  const words = content.split(' ');
-  if (words.length <= wordLimit) {
-    return content;
-  }
-  return words.slice(0, wordLimit).join(' ') + '...';
-}
 
-export default async function Home() {
-  const { articles } = await getData();
-  
-  if (articles.length === 0) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-gray-500 text-lg">No data available</p>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (token) fetchArticles();
+  }, [token]);
+
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      fetchArticles(search);
+    }, 500);
+    return () => clearTimeout(timeout);
+  }, [search]);
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
-      <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold text-gray-800 mb-8">Articles</h1>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {articles.map((item) => {
-            return (
-              <div 
-                key={item._id} 
-                className="bg-white rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 overflow-hidden"
-              >
-                <div className="p-6">
-                  <h2 className="text-xl font-semibold text-gray-800 mb-3 line-clamp-2">
-                    {item.title}
-                  </h2>
-                  
-                  <p className="text-gray-600 text-sm mb-4 leading-relaxed">
-                    {truncateContent(item.content, 30)}
-                  </p>
-                  
-                  <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
-                    <button 
-                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors duration-200"
-                      title="View"
-                    >
-                      <Eye size={20} />
-                    </button>
-                    
-                    <button 
-                      className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors duration-200"
-                      title="Edit"
-                    >
-                      <Edit size={20} />
-                    </button>
-                    
-                    <button 
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors duration-200"
-                      title="Delete"
-                    >
-                      <Trash2 size={20} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+    <div className="min-h-screen bg-white text-black">
+      <Header />
+      <div className="max-w-6xl mx-auto py-6 flex justify-between items-center">
+        <h1 className="text-3xl font-bold text-gray-800">Articles</h1>
+
+        {/* Search bar */}
+        <input
+          type="text"
+          placeholder="Search articles by title..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+        />
       </div>
+
+      {loading ? (
+        <p className="text-center mt-10">Loading articles...</p>
+      ) : articles.length ? (
+        <div className="max-w-6xl mx-auto py-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {articles.map((item) => (
+            <ArticleCard key={item._id} item={item} user={user} token={token} />
+          ))}
+        </div>
+      ) : (
+        <p className="text-center text-gray-500 mt-6">No articles found.</p>
+      )}
     </div>
   );
 }

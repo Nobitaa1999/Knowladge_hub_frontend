@@ -1,8 +1,8 @@
-
-
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Toaster } from 'react-hot-toast';
+import { AuthProvider } from "@/context/AuthContext";
+import { Toaster } from "react-hot-toast"; 
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -21,38 +21,22 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
-        <Toaster
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <AuthProvider>
+          {/* <Header />  */}
+          {children}
+          <Toaster
             position="top-center"
             reverseOrder={false}
             gutter={8}
-            containerClassName=""
-            containerStyle={{}}
             toastOptions={{
               duration: 3000,
-              style: {
-                background: '#363636',
-                color: '#fff',
-              },
-              success: {
-                duration: 3000,
-                style: {
-                  background: '#22c55e',
-                  color: '#fff',
-                },
-              },
-              error: {
-                duration: 3000,
-                style: {
-                  background: '#ef4444',
-                  color: '#fff',
-                },
-              },
+              style: { background: "#363636", color: "#fff" },
+              success: { style: { background: "#22c55e", color: "#fff" } },
+              error: { style: { background: "#ef4444", color: "#fff" } },
             }}
           />
+        </AuthProvider>
       </body>
     </html>
   );
